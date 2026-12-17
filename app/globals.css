@@ -1,0 +1,129 @@
+/* Warna, huruf, dan komponen diatur lewat lobeTheme.ts. Di sini hanya tata letak. */
+*, *::before, *::after { box-sizing: border-box; }
+html {
+  color-scheme: light;
+  --dasar: #f8f8f8; --teks: #080808; --redup: #666; --garis: #eee; --garis-kuat: #e3e3e3;
+  --lintasan: #eee; --melayang: #fff; --sorot: rgba(0, 0, 0, .06); --grafik: #0072f5; --sukses: #379d4a;
+}
+html[data-tema="gelap"] {
+  color-scheme: dark;
+  --dasar: #0b0b0b; --teks: #f5f5f5; --redup: #b8b8b8; --garis: #262626; --garis-kuat: #333;
+  --lintasan: #262626; --melayang: #1f1f1f; --sorot: rgba(255, 255, 255, .08); --grafik: #3d83f0; --sukses: #5cb56a;
+}
+body { margin: 0; background: var(--dasar); color: var(--teks); }
+
+.halaman.ant-layout { min-height: 100vh; }
+.halaman .ant-layout-header {
+  display: flex; align-items: center; justify-content: space-between; gap: 16px;
+  height: 56px; line-height: normal; border-bottom: 1px solid var(--garis);
+  padding-inline: max(16px, calc((100% - 1160px) / 2));
+}
+.isi { width: 100%; max-width: 1192px; margin: 0 auto; padding: 24px 16px 64px; }
+.tumpuk { display: grid; gap: 16px; min-width: 0; }
+
+.kontrol { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; margin-bottom: 16px; }
+.kontrol .status { margin-inline: auto 0; }
+
+.tugas { list-style: none; margin: 0; padding: 0; }
+.tugas li {
+  display: grid; grid-template-columns: 1fr 1fr 88px 36px; gap: 8px; align-items: center;
+  padding-bottom: 16px; margin-bottom: 16px; border-bottom: 1px solid var(--garis);
+}
+.tugas .ant-input-number { width: 100%; }
+.tugas .lebar { grid-column: 1 / -1; }
+.rentang { display: flex; align-items: center; gap: 16px; padding-left: 6px; }
+.rentang .ant-slider { flex: 1; }
+.rentang output { width: 72px; text-align: right; font-weight: 500; font-variant-numeric: tabular-nums; }
+
+.pratinjau {
+  margin: 0 0 16px; padding: 16px; font: inherit; white-space: pre-wrap; overflow-wrap: anywhere; tab-size: 8;
+  background: var(--dasar); border: 1px solid var(--garis); border-radius: 8px;
+}
+.riwayat { max-height: 360px; overflow-y: auto; }
+.saran { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 8px; }
+.saran .ant-btn { max-width: 100%; }
+
+.auth { min-height: 100vh; display: grid; place-items: center; padding: 24px 16px; }
+.auth > .ant-card { width: 100%; max-width: 400px; }
+
+@media (max-width: 560px) {
+  .tugas li { grid-template-columns: 1fr 1fr 36px; }
+  .tugas .t-sub { grid-column: 2 / -1; }
+  .tugas .t-deskripsi { grid-row: 2; }
+  .tugas .rentang { grid-row: 3; }
+  .tugas .t-hapus { grid-column: 3; }
+  .kontrol .ant-space-compact { flex: 1 1 100%; }
+  .kontrol .ant-picker { flex: 1; }
+}
+
+/* Navigasi */
+.halaman .ant-layout-header nav { display: flex; align-items: center; gap: 4px; }
+.logo { display: block; margin-right: 8px; border-radius: 8px; }
+.logo svg { display: block; border-radius: 8px; }
+.logo:focus-visible { outline: 2px solid var(--grafik); outline-offset: 2px; }
+.nav-aktif.ant-btn { background: var(--lintasan); }
+.pita { width: 100%; max-width: 1192px; margin: 0 auto; padding: 16px 16px 0; }
+.tautan-auth { display: flex; justify-content: space-between; gap: 16px; }
+
+/* Dashboard */
+.kolom2 { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; align-items: stretch; }
+.kolom2 > * { min-width: 0; }
+.angka { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+.baris { list-style: none; margin: 0; padding: 0; max-height: 420px; overflow-y: auto; }
+.baris li { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 10px 0; }
+.baris li + li { border-top: 1px solid var(--garis); }
+.baris .nama { min-width: 0; overflow-wrap: anywhere; }
+.baris .ant-progress { flex: 0 0 38%; }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+
+.grafik-kartu { position: relative; }
+.grafik { position: relative; height: 220px; padding: 12px 0 24px 28px; }
+.bidang { position: relative; height: 100%; display: flex; }
+.garis { position: absolute; inset-inline: 0; border-top: 1px solid var(--garis); }
+.garis span { position: absolute; right: 100%; margin-right: 8px; transform: translateY(-50%); font-size: 12px; color: var(--redup); }
+.batang { position: relative; flex: 1; min-width: 0; display: flex; align-items: flex-end; justify-content: center; }
+.batang i { width: calc(100% - 2px); max-width: 24px; background: var(--grafik); border-radius: 4px 4px 0 0; }
+.batang.rapat i { border-radius: 2px 2px 0 0; width: calc(100% - 1px); }
+.batang:hover { background: var(--sorot); }
+.batang .waktu { position: absolute; top: 100%; margin-top: 6px; font-size: 12px; color: var(--redup); white-space: nowrap; }
+.batang:first-of-type .waktu { left: 0; }
+.batang:last-of-type .waktu { right: 0; }
+.petunjuk {
+  position: absolute; z-index: 1; bottom: calc(100% + 2px); pointer-events: none; white-space: nowrap;
+  padding: 6px 10px; background: var(--melayang); border: 1px solid var(--garis-kuat); border-radius: 6px; font-size: 12px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, .08);
+}
+@media (max-width: 800px) {
+  .kolom2 { grid-template-columns: minmax(0, 1fr); }
+  .kolom2.isian { gap: 0; }
+}
+
+/* Ilustrasi langit. Warnanya mengikuti shift dan tema. */
+[data-shift="pagi"] {
+  --langit: #d9eafc; --bola: #ffc368; --bukit-jauh: #b6d0ff; --bukit-dekat: #89cc8a; --menara: #2f5277; --bintang: transparent;
+}
+[data-shift="sore"] {
+  --langit: #ffded9; --bola: #fb745a; --bukit-jauh: #e2a9b8; --bukit-dekat: #7d6a9e; --menara: #46365f; --bintang: transparent;
+}
+html[data-tema="gelap"] [data-shift="pagi"] {
+  --langit: #13263c; --bola: #f0ac2e; --bukit-jauh: #1d3d60; --bukit-dekat: #1f4a38; --menara: #9abeff; --bintang: #cedfff;
+}
+html[data-tema="gelap"] [data-shift="sore"] {
+  --langit: #251a33; --bola: #e0654d; --bukit-jauh: #44294b; --bukit-dekat: #33254f; --menara: #c9b3e6; --bintang: #ffdcaf;
+}
+.langit { position: relative; overflow: hidden; background: var(--langit); }
+.langit svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+.spanduk { height: 136px; margin-bottom: 16px; border-radius: 12px; padding: 22px 24px; }
+.spanduk > div { position: relative; }
+.auth .ant-card-cover { margin: 0; overflow: hidden; border-radius: 11px 11px 0 0; }
+.auth .langit { height: 132px; }
+.auth > .tema { position: fixed; top: 12px; right: 12px; }
+.kanan { display: flex; align-items: center; gap: 4px; }
+.kosong { display: block; margin: 0 auto; }
+@media (max-width: 560px) {
+  .nama-user { display: none; }
+  /* Judul menempati sisi kiri, jadi yang tersisa hanya matahari dan menara kanan. */
+  .spanduk :is(.kabel, .menara-kiri, .bintang) { display: none; }
+  .spanduk .bola { transform: translateX(45px); }
+  .spanduk > div { max-width: 62%; }
+}
