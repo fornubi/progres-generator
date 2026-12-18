@@ -1,12 +1,12 @@
 "use client";
 
 import {
-  CopyOutlined, DeleteOutlined, LeftOutlined, MoonOutlined, PlusOutlined,
-  RightOutlined, SunOutlined,
+  CopyOutlined, DeleteOutlined, LeftOutlined, MoonOutlined, PlusOutlined, ProjectOutlined,
+  RightOutlined, SunOutlined, UnorderedListOutlined,
 } from "@ant-design/icons";
 import {
   Alert, App, AutoComplete, Button, Card, Col, DatePicker, Empty, Flex, Form, Input, InputNumber,
-  Layout, Menu, Row, Segmented, Slider, Space, Tag, Typography,
+  Layout, Menu, Modal, Row, Segmented, Slider, Space, Tag, Typography,
 } from "antd";
 import dayjs from "dayjs";
 import { useRouter } from "next/navigation";
@@ -17,10 +17,14 @@ import {
 } from "@/lib/report";
 import { hapus, simpan } from "./actions";
 import { GambarKosong, Langit } from "./ilustrasi";
+import { Kanban, type Kolom } from "./kanban";
 import { Kepala, type Pemilik } from "./kepala";
+
+type Tampilan = "daftar" | "kanban";
 
 type Props = {
   awal: Laporan;
+  tampilan: Tampilan;
   tersimpan: boolean;
   sumber: { tanggal: string; shift: Shift } | null;
   hariIni: string;
@@ -33,7 +37,7 @@ type Baris = Tugas & { id: number };
 
 const ikonShift = { pagi: <SunOutlined />, sore: <MoonOutlined /> };
 
-export function Editor({ awal, tersimpan, sumber, hariIni, user, riwayat, saran }: Props) {
+export function Editor({ awal, tampilan: tampilanAwal, tersimpan, sumber, hariIni, user, riwayat, saran }: Props) {
   const router = useRouter();
   const { message, modal } = App.useApp();
   const idBerikut = useRef(awal.tugas.length);
@@ -44,6 +48,8 @@ export function Editor({ awal, tersimpan, sumber, hariIni, user, riwayat, saran 
   const [ada, setAda] = useState(tersimpan);
   const [lanjutan, setLanjutan] = useState(sumber);
   const [proses, mulai] = useTransition();
+  const [tampilan, setTampilan] = useState<Tampilan>(tampilanAwal);
+  const [diubah, setDiubah] = useState<number | null>(null);
 
   const { tanggal, shift } = awal;
   const laporan: Laporan = { tanggal, shift, ...isi, tugas: tugas.map(({ id: _, ...t }) => t) };
@@ -69,6 +75,25 @@ export function Editor({ awal, tersimpan, sumber, hariIni, user, riwayat, saran 
     setTugas((d) => [...d, baru]);
   }
 
+  /** Di Kanban, tugas baru masuk ke kolom yang dipilih lalu langsung dibuka untuk diisi. */
+  function tambahDiKolom(kolom: Kolom) {
+    const sampai = { belum: 0, jalan: 50, selesai: 100 }[kolom];
+    const baru = { ...barisBaru(), dari: 0, sampai };
+    setTugas((d) => [...d, baru]);
+    setDiubah(baru.id);
+  }
+
+  const hapusTugas = (id: number) => setTugas((d) => d.filter((x) => x.id !== id));
+
+  /** Mengganti tampilan tanpa memuat ulang halaman. Pilihannya ikut tersimpan di URL. */
+  function gantiTampilan(t: Tampilan) {
+    setTampilan(t);
+    const url = new URL(window.location.href);
+    if (t === "kanban") url.searchParams.set("tampilan", "kanban");
+    else url.searchParams.delete("tampilan");
+    window.history.replaceState(null, "", url);
+  }
+
   /** Menjalankan aksi langsung, atau setelah konfirmasi kalau ada perubahan yang belum disimpan. */
   function tinggalkan(aksi: () => void) {
     if (!berubah) return aksi();
@@ -83,7 +108,8 @@ export function Editor({ awal, tersimpan, sumber, hariIni, user, riwayat, saran 
 
   function pindah(t: string, s: Shift) {
     if (t === tanggal && s === shift) return;
-    tinggalkan(() => mulai(() => router.push(`/?tanggal=${t}&shift=${s}`)));
+    const extra = tampilan === "kanban" ? "&tampilan=kanban" : "";
+    tinggalkan(() => mulai(() => router.push(`/?tanggal=${t}&shift=${s}${extra}`)));
   }
 
   function simpanLaporan(sukses: string) {
@@ -143,8 +169,9 @@ export function Editor({ awal, tersimpan, sumber, hariIni, user, riwayat, saran 
   const barisLink = isi.link.split("\n").map((s) => s.trim());
   const saranLink = saran.link.filter((l) => !barisLink.includes(l));
 
-  const isianSaran = (t: Baris, kolom: "kategori" | "sub" | "deskripsi", label: string, hint: string, maks: number) => (
+  const isianSaran = (t: Baris, kolom: "kategori" | "sub" | "deskripsi", label: string, hint: string, maks: number, id?: string) => (
     <AutoComplete
+      id={id}
       value={t[kolom]}
       options={saran[kolom].map((value) => ({ value }))}
       showSearch={{
@@ -160,7 +187,10 @@ export function Editor({ awal, tersimpan, sumber, hariIni, user, riwayat, saran 
 
   return (
     <Layout className="halaman">
-      <Kepala user={user} aktif="laporan" tinggalkan={tinggalkan} />
+      <Kepala
+        user={user} aktif={tampilan === "kanban" ? "kanban" : "laporan"} tinggalkan={tinggalkan}
+        navigasi={{ laporan: () => gantiTampilan("daftar"), kanban: () => gantiTampilan("kanban") }}
+      />
 
       <Layout.Content className="isi">
         <Langit shift={shift} className="spanduk">
@@ -214,7 +244,22 @@ export function Editor({ awal, tersimpan, sumber, hariIni, user, riwayat, saran 
                 />
               )}
 
-              <Card title="Tugas">
+              <Card
+                title="Tugas"
+                extra={
+                  <Segmented<Tampilan>
+                    aria-label="Tampilan tugas" value={tampilan} onChange={gantiTampilan}
+                    options={[
+                      { value: "daftar", label: "Daftar", icon: <UnorderedListOutlined /> },
+                      { value: "kanban", label: "Kanban", icon: <ProjectOutlined /> },
+                    ]}
+                  />
+                }
+              >
+                {tampilan === "kanban" ? (
+                  <Kanban tugas={tugas} shift={shift} ubah={ubahTugas} buka={setDiubah} tambah={tambahDiKolom} />
+                ) : (
+                <>
                 <ul className="tugas">
                   {tugas.map((t, i) => (
                     <li key={t.id}>
@@ -228,7 +273,7 @@ export function Editor({ awal, tersimpan, sumber, hariIni, user, riwayat, saran 
                       <Button
                         className="t-hapus" type="text" icon={<DeleteOutlined />}
                         aria-label={`Hapus tugas ${i + 1}`}
-                        onClick={() => setTugas((d) => d.filter((x) => x.id !== t.id))}
+                        onClick={() => hapusTugas(t.id)}
                       />
                       {isianSaran(t, "deskripsi", `Deskripsi tugas ${i + 1}`, "Apa yang dikerjakan", 300)}
                       <div className="rentang lebar">
@@ -245,6 +290,8 @@ export function Editor({ awal, tersimpan, sumber, hariIni, user, riwayat, saran 
                 <Button type="dashed" block icon={<PlusOutlined />} onClick={tambahTugas}>
                   Tambah tugas
                 </Button>
+                </>
+                )}
               </Card>
 
               <Card title="Keterangan">
@@ -334,6 +381,74 @@ export function Editor({ awal, tersimpan, sumber, hariIni, user, riwayat, saran 
           </Col>
         </Row>
       </Layout.Content>
+
+      <UbahTugas
+        tugas={tugas.find((t) => t.id === diubah)} shift={shift}
+        isianSaran={isianSaran} ubah={ubahTugas} hapus={hapusTugas} tutup={() => setDiubah(null)}
+      />
     </Layout>
+  );
+}
+
+/** Jendela untuk mengubah satu tugas dari tampilan Kanban. Perubahan langsung berlaku. */
+function UbahTugas({ tugas: t, shift, isianSaran, ubah, hapus, tutup }: {
+  tugas: Baris | undefined;
+  shift: Shift;
+  isianSaran: (
+    t: Baris, kolom: "kategori" | "sub" | "deskripsi", label: string, hint: string, maks: number, id?: string,
+  ) => React.ReactNode;
+  ubah: (id: number, p: Partial<Tugas>) => void;
+  hapus: (id: number) => void;
+  tutup: () => void;
+}) {
+  return (
+    <Modal
+      open={Boolean(t)} title="Ubah tugas" onCancel={tutup} destroyOnHidden
+      footer={t && (
+        <Flex justify="space-between">
+          <Button danger icon={<DeleteOutlined />} onClick={() => { hapus(t.id); tutup(); }}>
+            Hapus tugas
+          </Button>
+          <Button type="primary" onClick={tutup}>Selesai</Button>
+        </Flex>
+      )}
+    >
+      {t && (
+        <Form layout="vertical" component="div" className="ubah-tugas">
+          <Row gutter={12}>
+            <Col span={12}>
+              <Form.Item label="Kategori" htmlFor="ubah-kategori">
+                {isianSaran(t, "kategori", "Kategori", "NIS", 60, "ubah-kategori")}
+              </Form.Item>
+            </Col>
+            <Col span={12}>
+              <Form.Item label="Subkategori" htmlFor="ubah-sub">
+                {isianSaran(t, "sub", "Subkategori", "Convert", 60, "ubah-sub")}
+              </Form.Item>
+            </Col>
+          </Row>
+          <Form.Item label="Deskripsi" htmlFor="ubah-deskripsi">
+            {isianSaran(t, "deskripsi", "Deskripsi", "Apa yang dikerjakan", 300, "ubah-deskripsi")}
+          </Form.Item>
+          <Row gutter={12} align="bottom">
+            <Col span={8}>
+              <Form.Item label="Hari ke" htmlFor="ubah-hari">
+                <InputNumber id="ubah-hari" prefix="#" min={1} max={999} precision={0} value={t.hari}
+                  style={{ width: "100%" }} onChange={(v) => v && ubah(t.id, { hari: v })} />
+              </Form.Item>
+            </Col>
+            <Col span={16}>
+              <Form.Item label={`Progres ${formatProgres(t, shift).slice(1, -1)}`}>
+                <Slider
+                  range step={5} value={[t.dari, t.sampai]} tooltip={{ open: false }}
+                  ariaLabelForHandle={["Progres awal", "Progres akhir"]}
+                  onChange={([dari, sampai]) => ubah(t.id, { dari, sampai })}
+                />
+              </Form.Item>
+            </Col>
+          </Row>
+        </Form>
+      )}
+    </Modal>
   );
 }

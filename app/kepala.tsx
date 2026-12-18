@@ -11,15 +11,22 @@ import { TombolTema } from "./providers";
 export type Pemilik = { username: string; punyaKode: boolean };
 
 const MENU = [
-  { key: "laporan", href: "/", label: "Laporan" },
   { key: "dashboard", href: "/dashboard", label: "Dashboard" },
+  { key: "laporan", href: "/", label: "Laporan" },
+  { key: "kanban", href: "/?tampilan=kanban", label: "Kanban" },
 ] as const;
 
-/** Navigasi atas. `tinggalkan` dipakai halaman yang perlu konfirmasi sebelum ditinggal. */
-export function Kepala({ user, aktif, tinggalkan = (aksi) => aksi() }: {
+type Halaman = (typeof MENU)[number]["key"] | "akun";
+
+/**
+ * Navigasi atas. `tinggalkan` dipakai halaman yang perlu konfirmasi sebelum ditinggal.
+ * `navigasi` menangani menu tertentu di halaman itu sendiri, tanpa pindah halaman.
+ */
+export function Kepala({ user, aktif, tinggalkan = (aksi) => aksi(), navigasi = {} }: {
   user: Pemilik;
-  aktif: "laporan" | "dashboard" | "akun";
+  aktif: Halaman;
   tinggalkan?: (aksi: () => void) => void;
+  navigasi?: Partial<Record<Halaman, () => void>>;
 }) {
   const router = useRouter();
   const [, mulai] = useTransition();
@@ -29,11 +36,11 @@ export function Kepala({ user, aktif, tinggalkan = (aksi) => aksi() }: {
     <>
       <Layout.Header>
         <nav aria-label="Menu utama">
-          <a className="logo" href="/" aria-label="Laporan progres, ke laporan hari ini"
+          <a className="logo" href="/dashboard" aria-label="Laporan progres, ke dashboard"
             onClick={(e) => {
               if (e.ctrlKey || e.metaKey || e.shiftKey) return;
               e.preventDefault();
-              buka("/");
+              buka("/dashboard");
             }}>
             <Logo />
           </a>
@@ -44,7 +51,10 @@ export function Kepala({ user, aktif, tinggalkan = (aksi) => aksi() }: {
               onClick={(e) => {
                 if (e.ctrlKey || e.metaKey || e.shiftKey) return;
                 e.preventDefault();
-                if (m.key !== aktif) buka(m.href);
+                if (m.key === aktif) return;
+                const sendiri = navigasi[m.key];
+                if (sendiri) sendiri();
+                else buka(m.href);
               }}>
               {m.label}
             </Button>

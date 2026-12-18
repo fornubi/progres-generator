@@ -60,13 +60,16 @@ export function GambarKosong() {
   );
 }
 
-/** Logo aplikasi. Gambarnya sama dengan ikon tab di icon.svg. */
+/** Logo aplikasi: papan laporan dengan batang progres. Gambarnya sama dengan icon.svg. */
 export function Logo() {
   return (
     <svg width="32" height="32" viewBox="0 0 32 32" aria-hidden="true">
-      <path fill="#d9eafc" d="M0 0h32v32H0z" />
-      <circle cx="16" cy="17" r="8" fill="#ee9e0b" />
-      <path fill="#379d4a" d="M0 23c6-4 11-2 16 0s11 1 16-2v11H0z" />
+      <rect width="32" height="32" rx="7" fill="#0072f5" />
+      <rect x="7.5" y="6.5" width="17" height="20" rx="2.5" fill="#fff" />
+      <rect x="12" y="4.5" width="8" height="4" rx="1.5" fill="#cedfff" />
+      <path fill="#9abeff" d="M10.5 18.5h3v4h-3z" />
+      <path fill="#4c90ff" d="M14.5 15h3v7.5h-3z" />
+      <path fill="#379d4a" d="M18.5 11.5h3v11h-3z" />
     </svg>
   );
 }

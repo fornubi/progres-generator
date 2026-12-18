@@ -59,7 +59,7 @@ body { margin: 0; background: var(--dasar); color: var(--teks); }
 /* Navigasi */
 .halaman .ant-layout-header nav { display: flex; align-items: center; gap: 4px; }
 .logo { display: block; margin-right: 8px; border-radius: 8px; }
-.logo svg { display: block; border-radius: 8px; }
+.logo svg { display: block; }
 .logo:focus-visible { outline: 2px solid var(--grafik); outline-offset: 2px; }
 .nav-aktif.ant-btn { background: var(--lintasan); }
 .pita { width: 100%; max-width: 1192px; margin: 0 auto; padding: 16px 16px 0; }
@@ -93,7 +93,32 @@ body { margin: 0; background: var(--dasar); color: var(--teks); }
   padding: 6px 10px; background: var(--melayang); border: 1px solid var(--garis-kuat); border-radius: 6px; font-size: 12px;
   box-shadow: 0 2px 8px rgba(0, 0, 0, .08);
 }
+/* Kanban */
+.kanban { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; align-items: start; }
+.kolom-kanban {
+  display: grid; gap: 8px; min-height: 180px; padding: 10px; border-radius: 10px;
+  background: var(--dasar); border: 1px solid var(--garis);
+}
+.kolom-kanban.sasaran { outline: 2px dashed var(--grafik); outline-offset: -2px; }
+.kolom-kanban header { display: flex; align-items: center; gap: 8px; padding: 2px 4px; }
+.kolom-kanban .jumlah { margin-left: auto; font-size: 12px; color: var(--redup); }
+.kolom-kosong { margin: 0; padding: 16px 0; text-align: center; font-size: 12px; color: var(--redup); }
+.kartu {
+  padding: 10px 12px 6px; border-radius: 8px; cursor: grab;
+  background: var(--melayang); border: 1px solid var(--garis-kuat);
+}
+.kartu.diseret { opacity: .45; }
+.kartu-label { font-size: 12px; color: var(--redup); overflow-wrap: anywhere; }
+.kartu-judul { font-weight: 500; overflow-wrap: anywhere; }
+.kartu-progres { display: flex; align-items: center; gap: 8px; }
+.kartu-progres .ant-slider { flex: 1; margin-inline: 4px; }
+.kartu-progres output { font-size: 12px; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.kartu-aksi { display: flex; justify-content: space-between; gap: 4px; margin: 0 -6px; }
+.ubah-tugas .ant-select { width: 100%; }
+
 @media (max-width: 800px) {
+  .kanban { grid-template-columns: minmax(0, 1fr); }
+  .kolom-kanban { min-height: 0; }
   .kolom2 { grid-template-columns: minmax(0, 1fr); }
   .kolom2.isian { gap: 0; }
 }
@@ -122,6 +147,13 @@ html[data-tema="gelap"] [data-shift="sore"] {
 .kosong { display: block; margin: 0 auto; }
 @media (max-width: 560px) {
   .nama-user { display: none; }
+  /* Tiga menu dan tombol akun harus muat di layar 360 px. */
+  .halaman .ant-layout-header { padding-inline: 10px; }
+  .halaman .ant-layout-header nav { gap: 0; }
+  .halaman .ant-layout-header nav .ant-btn { padding-inline: 7px; }
+  .logo { margin-right: 4px; }
+  .kanan { gap: 0; }
+  .kanan .ant-btn { padding-inline: 6px; }
   /* Judul menempati sisi kiri, jadi yang tersisa hanya matahari dan menara kanan. */
   .spanduk :is(.kabel, .menara-kiri, .bintang) { display: none; }
   .spanduk .bola { transform: translateX(45px); }

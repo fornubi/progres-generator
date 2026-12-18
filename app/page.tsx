@@ -43,6 +43,7 @@ export default async function Page({
   return (
     <Editor
       key={`${tanggal}-${shift}`}
+      tampilan={q.tampilan === "kanban" ? "kanban" : "daftar"}
       awal={awal}
       tersimpan={Boolean(tersimpan)}
       sumber={

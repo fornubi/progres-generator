@@ -16,6 +16,7 @@ Aplikasi web untuk menyusun laporan progres harian, pagi dan sore, dalam format 
 - [Menjalankan di komputer](#menjalankan-di-komputer)
 - [Deploy ke Vercel](#deploy-ke-vercel)
 - [Cara kerja isi otomatis](#cara-kerja-isi-otomatis)
+- [Kanban](#kanban)
 - [Akun dan keamanan](#akun-dan-keamanan)
 - [Struktur project](#struktur-project)
 - [Pemecahan masalah](#pemecahan-masalah)
@@ -24,7 +25,8 @@ Aplikasi web untuk menyusun laporan progres harian, pagi dan sore, dalam format 
 
 - **Laporan pagi dan sore** dengan pratinjau langsung. Satu tombol menyalin teks sekaligus menyimpannya.
 - **Tugas terbawa otomatis** dari pagi ke sore, dan dari sore ke pagi berikutnya.
-- **Dashboard** untuk 7, 30, atau 90 hari terakhir: status hari ini, tugas selesai per hari, tugas yang belum selesai, dan rincian per kategori.
+- **Kanban** dengan kolom Belum mulai, Dikerjakan, dan Selesai. Geser kartu antarkolom atau atur slider progresnya, dan pratinjau langsung ikut berubah.
+- **Dashboard** sebagai halaman pertama setelah masuk. Menampilkan 7, 30, atau 90 hari terakhir: status hari ini, tugas selesai per hari, tugas yang belum selesai, dan rincian per kategori.
 - **Akun mandiri.** Tiap orang mendaftar sendiri dan hanya melihat laporannya sendiri.
 - **Profil** berisi nama dan bagian yang mengisi setiap laporan baru.
 - **Reset kata sandi** dengan kode pemulihan, tanpa layanan email.
@@ -154,6 +156,20 @@ Versi baru cukup di-deploy ulang. Tabel dan kolom yang belum ada ditambahkan saa
 
 Dashboard mengenali tugas dari kategori, subkategori, dan deskripsinya. Tugas yang namanya diganti dihitung sebagai tugas baru.
 
+## Kanban
+
+Buka dari menu **Kanban** atau tombol **Daftar / Kanban** di kartu Tugas. Kanban hanya tampilan lain dari laporan yang sama, jadi isinya tetap disimpan lewat tombol **Simpan**.
+
+| Kartu dipindah ke | Progres menjadi |
+| --- | --- |
+| Belum mulai | `0%` |
+| Dikerjakan | `25%` dari Belum mulai, atau `75%` dari Selesai. Progres awal tidak melebihi angka ini |
+| Selesai | `100%`, progres awal tetap |
+
+- Di laporan pagi, kolom menunjukkan target hari ini. Di laporan sore, kolom menunjukkan capaian.
+- Seret kartu dengan mouse, atau pakai slider dan tombol **Selesai** di kartu. Slider juga bisa dipakai dengan keyboard dan di layar sentuh.
+- Tombol **Ubah** membuka isian kategori, subkategori, deskripsi, nomor hari, rentang progres, dan hapus tugas.
+
 ## Akun dan keamanan
 
 - Kata sandi disimpan sebagai hash scrypt dengan salt. Token sesi dan kode pemulihan hanya disimpan sebagai hash SHA-256.
@@ -183,6 +199,7 @@ WHERE username = 'nama-user';
 ```text
 app/
   page.tsx, editor.tsx    Halaman laporan
+  kanban.tsx              Tampilan Kanban untuk tugas laporan
   dashboard/              Dashboard dan grafik
   akun/                   Profil, kode pemulihan, ganti kata sandi
   masuk/ daftar/ reset/   Halaman masuk, daftar, dan reset

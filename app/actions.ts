@@ -40,7 +40,7 @@ export async function daftar(_: AuthState, form: FormData): Promise<AuthState> {
     ON CONFLICT (username) DO NOTHING RETURNING id`;
   if (!rows[0]) return gagal("Username sudah dipakai. Pilih username lain.");
   await mulaiSesi(rows[0].id);
-  redirect("/");
+  redirect("/dashboard");
 }
 
 export async function masuk(_: AuthState, form: FormData): Promise<AuthState> {
@@ -48,7 +48,7 @@ export async function masuk(_: AuthState, form: FormData): Promise<AuthState> {
   const hasil = await periksaLogin(isi.username, password);
   if ("error" in hasil) return { ...isi, error: hasil.error };
   await mulaiSesi(hasil.id);
-  redirect("/");
+  redirect("/dashboard");
 }
 
 /** Reset kata sandi dengan kode pemulihan. Kode hangus dan semua sesi lama diakhiri. */
